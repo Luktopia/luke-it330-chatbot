@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Order Information";
+}
+
+<div class="jumbotron">
+    <h1 class="headline">Thank you for your order, @Model.CustomerName!</h1>
+    <img src="~/Images/Lukes-Computer-Shop-Thanks.png" alt="Thank You Image" class="topImage" />
+</div>
+
+<div class="sectionSpacer"></div>
+
+<div class="submitBox">
+    <div class="card-body">
+        <h3><strong>Order ID:</strong> @Model.Id</h3>
+        <h3><strong>Name:</strong> @Model.CustomerName</h3>
+        <h3><strong>Base Machine:</strong> @Model.BaseMachine</h3>
+        <h3><strong>CPU:</strong> @Model.CPU</h3>
+        <h3><strong>RAM:</strong> @Model.RAM GB</h3>
+
+        <h3><strong>Options:</strong></h3>
+        <ul>
+            @if (Model.WindowsPro)
+            {
+                <li>Windows 11 Pro ($120)</li>
+            }
+            @if (Model.LEDLighting)
+            {
+                <li>LED Lighting ($150)</li>
+            }
+            @if (Model.LiquidCooling)
+            {
+                <li>Liquid Cooling ($250)</li>
+            }
+            @if (!Model.WindowsPro && !Model.LEDLighting && !Model.LiquidCooling)
+            {
+                <li>None</li>
+            }
+        </ul>
+
+        <h3><strong>Total Cost:</strong> @Model.TotalCost.ToString("C")</h3>
+        <!-- I can't stand the short date string. Let's get some detail going -->
+        <h3><strong>Order Date:</strong> @Model.OrderDate.ToString("f")</h3>
+    </div>
+</div>

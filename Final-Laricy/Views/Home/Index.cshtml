@@ -1,0 +1,323 @@
+﻿@model ComputerOrder
+
+@{
+    ViewData["Title"] = "Order Form";
+}
+
+<div class="jumbotron">
+    <h1 class="headline">Welcome to Luke's Computer Shop!</h1>
+    <p class="lead">Build your dream machine today!</p>
+    <img src="~/Images/Lukes-Computer-Shop-Welcome.png" alt="Welcome Image" class="topImage"/>
+</div>
+
+<div class="sectionSpacer"></div>
+
+<div class="row">
+
+    <div class="formBox">
+
+        
+        <h2 class="orderFormTitle">Order Form</h2>
+        
+    
+   
+        <form asp-controller="Home" asp-action="Submit" method="post">
+        
+            <!-- Computer Image Placeholder, Image switches when a new machine is selected, Gaming Rig is default -->
+            <div class="machineImageWrapper">
+                <img id="machineImage" src="~/Images/gamingCPU.jpg" alt="Computer Image" />
+            </div>
+
+            <!-- Base Machine Section -->
+            <div class="formSection">
+                <div class="sectionLabel">Select your Base Machine Type</div>
+
+                <div class="sectionContent">
+                    <div>
+                        <input type="radio" asp-for="BaseMachine" value="Gaming Rig ($2,000)"
+                               checked onclick="updateImage(this.value); updateOptions(this.value)" />
+                        <label>Gaming Rig ($2,000)</label>
+                    </div>
+
+                    <div>
+                        <input type="radio" asp-for="BaseMachine" value="Workstation ($1,500)"
+                               onclick="updateImage(this.value); updateOptions(this.value)" />
+                        <label>Workstation ($1,500)</label>
+                    </div>
+
+                    <div>
+                        <input type="radio" asp-for="BaseMachine" value="Desktop ($1,000)"
+                               onclick="updateImage(this.value); updateOptions(this.value)" />
+                        <label>Desktop ($1,000)</label>
+                    </div>
+
+                    <div>
+                        <input type="radio" asp-for="BaseMachine" value="Small Form Factor ($800)"
+                               onclick="updateImage(this.value); updateOptions(this.value)" />
+                        <label>Small Form Factor ($800)</label>
+                    </div>
+
+                    <span asp-validation-for="BaseMachine" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <!-- CPU Section -->
+            <div class="formSection">
+                <div class="sectionLabel">Select your CPU</div>
+
+                <div class="sectionContent">
+                    <select asp-for="CPU" asp-items="ViewBag.CPUChoice"></select>
+                    <span asp-validation-for="CPU" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <!-- RAM Section -->
+            <div class="formSection">
+                <div class="sectionLabel">Select the amount of RAM you want</div>
+
+                <div class="ramNote">
+                    8 GB of RAM is included — each additional 8GB is $100
+                </div>
+
+                <div class="sectionContent ramSliderWrapper">
+                    <input type="range"
+                           asp-for="RAM"
+                           min="8"
+                           max="128"
+                           step="8"
+                           class="form-range"
+                           oninput="document.getElementById('ramValue').innerText = this.value + ' GB';" />
+                    
+                    <div><strong id="ramValue">8 GB</strong></div>
+
+                    <span asp-validation-for="RAM" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <!-- Options Section -->
+            <div class="formSection">
+                <div class="sectionLabel">Choose your Options</div>
+
+                <div class="sectionContent">
+                    <div id="optionMessage"></div>
+
+                    <div>
+                        <input type="checkbox" id="win" asp-for="WindowsPro" />
+                        <label>Windows 11 Pro ($120)</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="led" asp-for="LEDLighting" />
+                        <label>LED Lighting ($150)</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="liquid" asp-for="LiquidCooling" />
+                        <label>Liquid Cooling ($250)</label>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Customer Name Section -->
+            <div class="formSection">
+                <div class="sectionLabel">Enter your name</div>
+
+                <div class="sectionContent">
+                    <input type="text" asp-for="CustomerName" />
+                    <span asp-validation-for="CustomerName" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <!-- Submit Button -->
+            <div class="orderButtonWrapper">
+                <input type="submit" value="Place your Order!" class="btn btn-success" />
+            </div>
+
+        </form>
+    </div>
+    
+
+    <!-- ChatBot Section -->
+    
+    <!-- Chatbot image and header plus warning  -->
+    <div class="chatBox">
+        <div class="jumbotron">
+            <h3>Confused? Ask our ChatBot for recommendations!</h3>
+            <img src="~/Images/davidAI.jpg" alt="AI ChatBot" class="bottomImage" />
+                <p id="chatBotMessage">
+                    ChatBot may make mistakes. Check all answers for accuracy.
+                </p>
+        </div>
+
+        <!-- Chat response area -->
+        <div class="mb-3">
+            <textarea id="chatHistory"
+                      class="form-control"
+                      rows="8"
+                      readonly>
+            </textarea>
+        </div>
+
+        <!-- Chat input area -->
+        <div class="input-group mb-3">
+            <input type="text"
+                   id="chatInput"
+                   class="form-control"
+                   placeholder="Ask a computer question..." />
+            <button class="btn btn-primary" id="btnAskBot">Ask Bot</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- JavaScript to update the computer image based on the selected base machine -->
+<script>
+    function updateImage(value) {
+        let img = document.getElementById("machineImage");
+
+        switch (value) {
+            case "Gaming Rig ($2,000)":
+                img.src = "/Images/gamingCPU.jpg";
+                break;
+            case "Workstation ($1,500)":
+                img.src = "/Images/workstationCPU.jpg";
+                break;
+            case "Desktop ($1,000)":
+                img.src = "/Images/desktopCPU.jpg";
+                break;
+            case "Small Form Factor ($800)":
+                img.src = "/Images/smallCPU.jpg";
+                break;
+        }
+    }
+</script>
+
+<!-- JavaScript to disable incompatible options based on the selected base machine -->
+<script>
+    function updateOptions(value) {
+
+        let led = document.getElementById("led");
+        let liquid = document.getElementById("liquid");
+        let message = document.getElementById("optionMessage");
+
+        // Reset everything first
+        led.disabled = false;
+        liquid.disabled = false;
+        message.innerText = "";
+
+        // Gaming Rig — LED included, disable LED
+        if (value === "Gaming Rig ($2,000)") {
+            led.checked = false;
+            led.disabled = true;
+            message.innerText = "LED Lighting is included with the Gaming Rig.";
+        }
+
+        // Small Form Factor — LED + Liquid Cooling unavailable
+        if (value === "Small Form Factor ($800)") {
+            led.checked = false;
+            liquid.checked = false;
+            led.disabled = true;
+            liquid.disabled = true;
+            message.innerText = "LED Lighting and Liquid Cooling are not available with the Small Form Factor Machine.";
+        }
+    }
+</script>
+
+<!-- JavaScript to set the correct image and options on page load based on the default selected base machine, because Gaming Rig is selected first, and the LED Lighting is still selectable -->
+<script>
+    window.onload = function () {
+        // Find whichever base machine radio is checked on page load
+        let selected = document.querySelector('input[name="BaseMachine"]:checked');
+        if (selected) {
+            updateOptions(selected.value);
+        }
+    };
+</script>
+
+<!-- JavaScript to handle chatbot interactions including passing in the user's input and form selections -->
+<script>
+    async function askBot() {
+        const questionInput = document.getElementById("chatInput");
+        const history = document.getElementById("chatHistory");
+        const btn = document.getElementById("btnAskBot");
+
+        const question = questionInput.value.trim();
+        if (!question) return;
+
+        // Read current selections from the form
+        const baseMachineRadio = document.querySelector('input[name="BaseMachine"]:checked');
+        const baseMachine = baseMachineRadio ? baseMachineRadio.value : null;
+
+        const cpuSelect = document.querySelector('select[name="CPU"]');
+        const cpu = cpuSelect ? cpuSelect.value : null;
+
+        const ramInput = document.querySelector('input[name="RAM"]');
+        const ram = ramInput ? parseInt(ramInput.value) : 8;
+
+        const windowsPro = document.getElementById("win").checked;
+        const led = document.getElementById("led").checked;
+        const liquid = document.getElementById("liquid").checked;
+
+        // Show user question
+        history.value += "You: " + question + "\n\n";
+        history.scrollTop = history.scrollHeight;
+        questionInput.value = "";
+
+        btn.disabled = true;
+        btn.textContent = "Thinking...";
+
+        try {
+            const response = await fetch("@Url.Action("Chat", "Home")", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question,
+                    baseMachine: baseMachine,
+                    cpu: cpu,
+                    ram: ram,
+                    windowsPro: windowsPro,
+                    ledLighting: led,
+                    liquidCooling: liquid
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.reply) {
+                history.value += "Bot: " + data.reply + "\n\n";
+            } else if (data.error) {
+                history.value += "Bot: " + data.error + "\n\n";
+            } else {
+                history.value += "Bot: Unexpected response.\n\n";
+            }
+
+            history.scrollTop = history.scrollHeight;
+        } catch (e) {
+            history.value += "Bot: Error contacting AI service.\n\n";
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Ask Bot";
+        }
+    }
+
+    document.getElementById("btnAskBot").addEventListener("click", function (e) {
+        e.preventDefault();
+        askBot();
+    });
+
+    document.getElementById("chatInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            askBot();
+        }
+    });
+</script>
+

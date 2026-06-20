@@ -1,0 +1,54 @@
+﻿@model List<ComputerOrder>
+
+@{
+    ViewData["Title"] = "Order Database Page";
+}
+
+<h1>All Orders</h1>
+
+@if (Model == null || Model.Count == 0)
+{
+    <h4>No orders found.</h4>
+}
+else
+{
+    <form method="get" asp-action="Orders" asp-controller="Home" class="mb-3">
+        <input type="text" id="filter" name="filter" value="@ViewBag.Filter" placeholder="Filter by name" class="form-control d-inline-block w-50" />
+        <button type="submit" class="btn btn-success ms-2">Filter</button>
+    </form>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Base</th>
+                <th>CPU</th>
+                <th>Total</th>
+                <th>Order Date</th>
+                <th>Confirmed?</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.Id</td>
+                    <td>@o.CustomerName</td>
+                    <td>@o.BaseMachine</td>
+                    <td>@o.CPU</td>
+                    <td>@o.TotalCost.ToString("C")</td>
+                    <td>@o.OrderDate.ToShortDateString()</td>
+                    @if (o.IsConfirmed)
+                    {
+                        <td><span class="badge bg-success">Yes!</span></td>
+                    }
+                    else
+                    {
+                        <td><a asp-action="Confirm" asp-route-id="@o.Id" class="btn-primary">Confirm</a></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
